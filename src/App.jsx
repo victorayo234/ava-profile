@@ -23,6 +23,7 @@ function App() {
   const [printingId, setPrintingId] = useState(null);
   const [viewMode, setViewMode] = useState("grid"); // 'grid' or 'kanban'
   const [pipelineFilter, setPipelineFilter] = useState("all");
+  const [selectedIds, setSelectedIds] = useState([]);
   const [pipelines, setPipelines] = useState(() => {
     const saved = localStorage.getItem("pipelines");
     if (saved) return JSON.parse(saved);
@@ -38,8 +39,8 @@ function App() {
     const saved = localStorage.getItem("profiles");
     if (saved) return JSON.parse(saved);
     return [
-      { id: 1, name: "Victor", role: "Frontend Developer", location: "Nigeria", experience: "Junior", status: "Available", pipeline: "Frontend Search Q1", email: "victor@example.com", phone: "+2348000000000", skills: [{ name: "React", years: 3 }, { name: "CSS", years: 4 }, { name: "JavaScript", years: 5 }], bio: "Passionate developer building high-end enterprise tools.", github: "https://github.com", linkedin: "https://linkedin.com", saved: false },
-      { id: 2, name: "Jane", role: "UI Designer", location: "UK", experience: "Mid-level", status: "In Interview", pipeline: "UI/UX Designers", email: "jane@example.com", phone: "+447000000000", skills: [{ name: "Figma", years: 2 }, { name: "UX Research", years: 3 }], bio: "Crafting beautiful and functional recruiter dashboards.", github: "https://github.com", linkedin: "https://linkedin.com", saved: false },
+      { id: 1, name: "Victor", role: "Frontend Developer", location: "Nigeria", experience: "Junior", status: "Available", pipeline: "Frontend Search Q1", email: "victor@example.com", phone: "+2348000000000", skills: [{ name: "React", years: 3 }, { name: "CSS", years: 4 }, { name: "JavaScript", years: 5 }], bio: "Passionate developer building high-end enterprise tools.", github: "https://github.com", linkedin: "https://linkedin.com", saved: false, createdAt: 1710594000000 },
+      { id: 2, name: "Jane", role: "UI Designer", location: "UK", experience: "Mid-level", status: "In Interview", pipeline: "UI/UX Designers", email: "jane@example.com", phone: "+447000000000", skills: [{ name: "Figma", years: 2 }, { name: "UX Research", years: 3 }], bio: "Crafting beautiful and functional recruiter dashboards.", github: "https://github.com", linkedin: "https://linkedin.com", saved: false, createdAt: 1710680400000 },
     ];
   });
 
@@ -73,7 +74,7 @@ function App() {
   };
 
   const addProfile = (profile) => {
-    setProfiles([...profiles, profile]);
+    setProfiles([...profiles, { ...profile, createdAt: Date.now() }]);
     showToast("Profile added successfully!");
   };
 
@@ -139,6 +140,33 @@ function App() {
     }, 100);
   };
 
+  const toggleSelect = (id) => {
+    setSelectedIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+  };
+
+  const bulkDelete = () => {
+    if (window.confirm(`Delete ${selectedIds.length} profiles?`)) {
+      setProfiles(prev => prev.filter(p => !selectedIds.includes(p.id)));
+      setSelectedIds([]);
+      showToast(`${selectedIds.length} profiles deleted.`);
+    }
+  };
+
+
+  const highlightText = (text) => {
+    if (!searchTerm.trim()) return text;
+    const parts = text.split(new RegExp(`(${searchTerm})`, 'gi'));
+    return (
+      <span>
+        {parts.map((part, i) =>
+          part.toLowerCase() === searchTerm.toLowerCase() ?
+            <mark key={i} className="highlight">{part}</mark> :
+            part
+        )}
+      </span>
+    );
+  };
+
   // --- Filtering & Sorting ---
   const filteredProfiles = profiles.filter((profile) => {
     const matchesSearch = profile.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -155,6 +183,8 @@ function App() {
     if (sortOption === "name-asc") return a.name.localeCompare(b.name);
     if (sortOption === "name-desc") return b.name.localeCompare(a.name);
     if (sortOption === "role-asc") return a.role.localeCompare(b.role);
+    if (sortOption === "date-new") return (b.createdAt || 0) - (a.createdAt || 0);
+    if (sortOption === "date-old") return (a.createdAt || 0) - (b.createdAt || 0);
     return 0;
   });
 
@@ -219,6 +249,8 @@ function App() {
           <option value="name-asc">A-Z</option>
           <option value="name-desc">Z-A</option>
           <option value="role-asc">Role</option>
+          <option value="date-new">Newest First</option>
+          <option value="date-old">Oldest First</option>
         </select>
 
         <select value={experienceFilter} onChange={(e) => setExperienceFilter(e.target.value)} className="filter-select">
@@ -236,6 +268,14 @@ function App() {
         {skillFilter && (
           <div className="skill-tag-active">
             {skillFilter} <button onClick={() => setSkillFilter("")}>✕</button>
+          </div>
+        )}
+
+        {selectedIds.length > 0 && (
+          <div className="bulk-actions-bar">
+            <span>{selectedIds.length} selected</span>
+            <button onClick={bulkDelete} className="bulk-delete-btn">🗑️ Delete Selected</button>
+            <button onClick={() => setSelectedIds([])} className="bulk-cancel-btn">✕</button>
           </div>
         )}
       </div>
@@ -266,6 +306,9 @@ function App() {
               onResumeUpload={handleResumeUpload}
               onGenerateBrief={handleGenerateBrief}
               isPrinting={printingId === profile.id}
+              isSelected={selectedIds.includes(profile.id)}
+              onToggleSelect={() => toggleSelect(profile.id)}
+              highlightText={highlightText}
             />
           ))}
         </div>
@@ -287,6 +330,18 @@ function App() {
           )}
         </div>
       )}
+
+      {/* Subtle Background Bubbles */}
+      <div className="bg-bubbles">
+        <div className="bubble"></div>
+        <div className="bubble"></div>
+        <div className="bubble"></div>
+        <div className="bubble"></div>
+        <div className="bubble"></div>
+        <div className="bubble"></div>
+        <div className="bubble"></div>
+        <div className="bubble"></div>
+      </div>
     </div>
   );
 }

@@ -27,6 +27,13 @@ function AnalyticsCard({ profiles }) {
         .sort(([, a], [, b]) => b - a)
         .slice(0, 5);
 
+    // Calculate Pipeline Distribution
+    const pipelineCount = profiles.reduce((acc, p) => {
+        const name = p.pipeline || "Unassigned";
+        acc[name] = (acc[name] || 0) + 1;
+        return acc;
+    }, {});
+
     const getPercentage = (count) => (count / profiles.length) * 100;
 
     return (
@@ -63,12 +70,31 @@ function AnalyticsCard({ profiles }) {
                 </div>
 
                 <div className="analytics-card">
+                    <h4>Pipeline Distribution</h4>
+                    <div className="chart-container">
+                        {Object.entries(pipelineCount).map(([name, count]) => (
+                            <div key={name} className="chart-row">
+                                <span className="chart-label">{name}</span>
+                                <div className="chart-bar-bg">
+                                    <div className="chart-bar-fill" style={{ width: `${getPercentage(count)}%`, background: 'var(--accent)' }}></div>
+                                </div>
+                                <span className="chart-value">{count}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="analytics-card">
                     <h4>Top 5 Skills</h4>
-                    <div className="skills-tags-cloud">
+                    <div className="chart-container">
                         {topSkills.map(([name, count]) => (
-                            <span key={name} className="skill-cloud-tag">
-                                {name} <small>({count})</small>
-                            </span>
+                            <div key={name} className="chart-row">
+                                <span className="chart-label">{name}</span>
+                                <div className="chart-bar-bg">
+                                    <div className="chart-bar-fill" style={{ width: `${getPercentage(count)}%`, background: 'linear-gradient(90deg, var(--primary), var(--accent))' }}></div>
+                                </div>
+                                <span className="chart-value">{count}</span>
+                            </div>
                         ))}
                     </div>
                 </div>

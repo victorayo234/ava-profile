@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-function ProfileCard({ id, name, role, skills, experience, status, pipeline, email, phone, saved, bio, github, linkedin, resume, resumeName, deleteProfile, toggleSave, onEdit, onClick, onResumeUpload, onGenerateBrief, isPrinting }) {
+function ProfileCard({ id, name, role, skills, experience, status, pipeline, email, phone, saved, bio, github, linkedin, resume, resumeName, deleteProfile, toggleSave, onEdit, onClick, onResumeUpload, onGenerateBrief, isPrinting, isSelected, onToggleSelect, highlightText }) {
   const avatarUrl = `https://api.dicebear.com/7.x/avataaars/svg?seed=${name}`;
   const [showContactMenu, setShowContactMenu] = useState(false);
 
@@ -20,7 +20,7 @@ function ProfileCard({ id, name, role, skills, experience, status, pipeline, ema
   };
 
   return (
-    <div className={`profile-card corporate-card ${isPrinting ? 'is-printing' : ''}`} onClick={onClick}>
+    <div className={`profile-card corporate-card ${isPrinting ? 'is-printing' : ''} ${saved ? 'is-saved' : ''} ${isSelected ? 'is-selected' : ''}`} onClick={onClick}>
       <div className="status-badge-container">
         <span className={`status-badge ${status?.toLowerCase().replace(" ", "-") || 'available'}`}>
           {status || 'Available'}
@@ -31,6 +31,10 @@ function ProfileCard({ id, name, role, skills, experience, status, pipeline, ema
       </div>
 
       <div className="card-header">
+        <label className="select-checkbox-wrapper" onClick={(e) => e.stopPropagation()}>
+          <input type="checkbox" checked={isSelected} onChange={onToggleSelect} />
+          <span className="checkbox-custom"></span>
+        </label>
         <img src={avatarUrl} alt={name} className="avatar" />
         <button
           className={`star-btn ${saved ? "saved" : "unsaved"}`}
@@ -39,8 +43,8 @@ function ProfileCard({ id, name, role, skills, experience, status, pipeline, ema
         />
       </div>
 
-      <h3>{name}</h3>
-      <p className="role">{role}</p>
+      <h3>{highlightText(name)}</h3>
+      <p className="role">{highlightText(role)}</p>
 
       {bio && <p className="profile-bio">{bio}</p>}
 
